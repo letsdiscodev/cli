@@ -40,6 +40,15 @@ export default class Init extends Command {
     'cloudflare-tunnel': Flags.string({
       description: 'Cloudflare Tunnel token, if you want to run disco behind a Cloudflare tunnel',
     }),
+    'caddy-dns-provider': Flags.string({
+      description: 'DNS provider for Caddy DNS-01 certs (e.g. cloudflare), for private/no-public-inbound setups',
+    }),
+    'caddy-dns-token': Flags.string({
+      description: 'API token for the Caddy DNS-01 provider (used only for cert challenges)',
+    }),
+    'caddy-image': Flags.string({
+      description: 'Caddy Docker image to run (must include the DNS provider plugin when using --caddy-dns-provider)',
+    }),
     'identity-file': Flags.string({
       char: 'i',
       description: 'SSH key to use for authentication',
@@ -184,6 +193,9 @@ export default class Init extends Command {
       host,
       advertiseAddr,
       cloudflareTunnel: flags['cloudflare-tunnel'],
+      caddyDnsProvider: flags['caddy-dns-provider'],
+      caddyDnsToken: flags['caddy-dns-token'],
+      caddyImage: flags['caddy-image'],
       image,
       options,
       verbose,
@@ -442,6 +454,9 @@ async function initDisco({
   host,
   advertiseAddr,
   cloudflareTunnel,
+  caddyDnsProvider,
+  caddyDnsToken,
+  caddyImage,
   image,
   options,
   verbose,
@@ -451,6 +466,9 @@ async function initDisco({
   host: string
   advertiseAddr: string
   cloudflareTunnel: string | undefined
+  caddyDnsProvider: string | undefined
+  caddyDnsToken: string | undefined
+  caddyImage: string | undefined
   image: string
   options: Record<string, string>
   verbose: boolean
@@ -470,6 +488,9 @@ async function initDisco({
     '--env HOST_HOME=$HOME ' +
     `--env DISCO_IMAGE=${image} ` +
     (cloudflareTunnel === undefined ? '' : `--env CLOUDFLARE_TUNNEL_TOKEN=${cloudflareTunnel} `) +
+    (caddyDnsProvider === undefined ? '' : `--env DISCO_CADDY_DNS_PROVIDER="${caddyDnsProvider}" `) +
+    (caddyDnsToken === undefined ? '' : `--env DISCO_CADDY_DNS_TOKEN="${caddyDnsToken}" `) +
+    (caddyImage === undefined ? '' : `--env DISCO_CADDY_IMAGE="${caddyImage}" `) +
     (Object.keys(options).length === 0
       ? ''
       : `--env DISCO_INIT_OPTIONS=${shellQuote(JSON.stringify(options))} `) +
